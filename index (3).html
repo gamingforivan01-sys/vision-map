@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VISION MAP 0.8 · 真实道路路线</title>
+<link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+:root{--gold:#e8c36f;--blue:#56c7ff;--panel:#071321ed}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#07111f;color:#f5f0e5;font-family:system-ui,-apple-system,sans-serif}
+#map{position:absolute;inset:0}
+.panel{position:absolute;z-index:4;top:10px;left:10px;right:10px;max-height:54vh;overflow:auto;padding:13px 14px;border:1px solid #c4a15d99;border-radius:16px;background:var(--panel);backdrop-filter:blur(10px);box-shadow:0 8px 30px #0005}
+.brand{font-size:10px;letter-spacing:2.2px;color:var(--gold)}
+h1{font-size:18px;margin:4px 0 8px}
+.field{display:flex;align-items:center;gap:8px;margin:7px 0}
+.field label{font-size:11px;color:#b9c8d6;width:48px;flex-shrink:0}
+input{min-width:0;flex:1;border:1px solid #8b9aaa66;border-radius:9px;background:#102237;color:#fff;padding:10px;font-size:13px}
+input::placeholder{color:#9aabba}
+.action{width:100%;border:1px solid #c5a45f;border-radius:10px;padding:11px;background:#24364a;color:#ffe8b2;font-size:13px;font-weight:700;margin-top:5px}
+.action:disabled{opacity:.55}
+.status{font-size:11px;color:#c8d4df;line-height:1.45;margin-top:7px}
+.metrics{display:flex;gap:16px;margin-top:8px}
+.metric{font-size:10px;color:#aebdca}
+.metric b{display:block;color:#fff;font-size:17px}
+#steps{margin-top:8px;border-top:1px solid #ffffff22;padding-top:7px;display:none}
+#steps h2{font-size:12px;margin:0 0 5px;color:#f1d58e}
+.step{font-size:11px;line-height:1.4;padding:5px 0;border-bottom:1px solid #ffffff12;color:#dbe5ed}
+.bottom{position:absolute;z-index:4;bottom:12px;left:10px;right:10px;display:flex;gap:7px}
+.bottom button{flex:1;border:1px solid #c5a45f88;border-radius:11px;padding:11px 5px;background:#0b1a2bf2;color:#f4e7c6;font-size:12px}
+.note{font-size:9px;color:#f0d99d;margin-top:6px}
+.marker{width:25px;height:25px;border:2px solid white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;color:#071321;box-shadow:0 0 0 5px #ffffff22,0 0 22px currentColor}
+.marker.a{background:var(--gold);color:var(--gold)}.marker.b{background:var(--blue);color:var(--blue)}
+.marker span{color:#071321}
+@media(min-width:760px){.panel{width:390px}.bottom{width:390px;left:10px;right:auto}}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<section class="panel">
+ <div class="brand">VISION MAP · FREE BUILD 0.8</div>
+ <h1>真实道路路线规划</h1>
+ <div class="field"><label>起点 A</label><input id="origin" value="JB Sentral, Johor Bahru, Malaysia" autocomplete="off"></div>
+ <div class="field"><label>目的地 B</label><input id="destination" value="KSL City Mall, Johor Bahru, Malaysia" autocomplete="off"></div>
+ <button class="action" id="routeBtn" onclick="calculateRoute()">规划真实道路路线</button>
+ <div class="status" id="status">地图已准备。输入起点和目的地，按下按钮计算沿道路行驶的路线。</div>
+ <div class="metrics" id="metrics" style="display:none">
+  <div class="metric"><b id="distance">—</b>道路距离</div>
+  <div class="metric"><b id="duration">—</b>估算时间</div>
+ </div>
+ <div id="steps"><h2>路线转弯步骤</h2><div id="stepList"></div></div>
+ <div class="note">路线由 OpenStreetMap 道路资料计算；预计时间不是实时路况 ETA。免费公共演示服务可能不稳定。</div>
+</section>
+<div class="bottom">
+ <button onclick="setView(0)">平面视角</button>
+ <button onclick="setView(58)">3D 倾斜</button>
+ <button onclick="resetMap()">回到 JB</button>
+</div>
+<script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
+<script>
+const JB=[103.7625,1.4927];
+const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:JB,zoom:14.5,pitch:55,bearing:-15,antialias:true});
+map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
+let startMarker=null,endMarker=null,routeBusy=false;
+const $=id=>document.getElementById(id);
+function setStatus(t){$('status').textContent=t;}
+function setView(p){map.easeTo({pitch:p,bearing:p? -18:0,duration:700});}
+function resetMap(){map.easeTo({center:JB,zoom:14.5,pitch:55,bearing:0,duration:800});}
+function addMarker(coord,cls,label,old){
+ if(old)old.remove();
+ const el=document.createElement('div');el.className='marker '+cls;
+ const sp=document.createElement('span');sp.textContent=label;el.appendChild(sp);
+ return new maplibregl.Marker({element:el}).setLngLat(coord).addTo(map);
+}
+async function geocodeOne(query){
+ const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(query);
+ const response=await fetch(url,{headers:{'Accept':'application/json'}});
+ if(!response.ok)throw new Error('地点搜索服务暂时无法使用（HTTP '+response.status+'）');
+ const data=await response.json();
+ if(!data.length)throw new Error('找不到地点：'+query+'。请加上城市或更具体的地址。');
+ return [Number(data[0].lon),Number(data[0].lat)];
+}
+function fmtDistance(m){return m>=1000?(m/1000).toFixed(1)+' km':Math.round(m)+' m';}
+function fmtDuration(s){const min=Math.round(s/60);if(min<60)return min+' 分钟';return Math.floor(min/60)+' 小时 '+(min%60)+' 分钟';}
+function instruction(step){
+ const type=step.maneuver?.type||'';
+ const mod=step.maneuver?.modifier||'';
+ const road=step.name?('，进入 '+step.name):'';
+ const mapText={
+ 'depart':'出发','arrive':'抵达目的地','turn':'转弯','new name':'继续前行',
+ 'continue':'继续直行','merge':'并入道路','on ramp':'驶入匝道','off ramp':'驶出匝道',
+ 'fork':'经过岔路','roundabout':'进入环岛','rotary':'进入环岛','end of road':'到达道路尽头'
+ };
+ let action=mapText[type]||'继续行驶';
+ if(type==='turn'||type==='fork'||type==='merge'||type==='on ramp'||type==='off ramp'||type==='end of road'){
+  if(mod)action += ({left:'，向左',right:'，向右','slight left':'，稍向左','slight right':'，稍向右','sharp left':'，急左转','sharp right':'，急右转','uturn':'，掉头'}[mod]||'');
+ }
+ return action+road+'（'+fmtDistance(step.distance)+'）';
+}
+async function calculateRoute(){
+ if(routeBusy)return;
+ const from=$('origin').value.trim(),to=$('destination').value.trim();
+ if(!from||!to){setStatus('请填写起点和目的地。');return;}
+ routeBusy=true;$('routeBtn').disabled=true;$('routeBtn').textContent='正在搜索地点…';
+ $('metrics').style.display='none';$('steps').style.display='none';
+ try{
+  const a=await geocodeOne(from);
+  await new Promise(r=>setTimeout(r,1100));
+  const b=await geocodeOne(to);
+  $('routeBtn').textContent='正在计算道路路线…';
+  const url='https://router.project-osrm.org/route/v1/driving/'+a[0]+','+a[1]+';'+b[0]+','+b[1]+'?overview=full&geometries=geojson&steps=true&alternatives=false';
+  const resp=await fetch(url);
+  if(!resp.ok)throw new Error('路线服务暂时无法使用（HTTP '+resp.status+'）');
+  const data=await resp.json();
+  if(data.code!=='Ok'||!data.routes?.length)throw new Error('暂时找不到可行驶路线。请尝试更具体的地点。');
+  const route=data.routes[0];
+  const geo={type:'Feature',properties:{},geometry:route.geometry};
+  if(map.getSource('real-route'))map.getSource('real-route').setData(geo);
+  else{
+   map.addSource('real-route',{type:'geojson',data:geo});
+   map.addLayer({id:'real-route-glow',type:'line',source:'real-route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#168bd0','line-width':14,'line-opacity':0.28,'line-blur':4}});
+   map.addLayer({id:'real-route-line',type:'line',source:'real-route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#55caff','line-width':5,'line-opacity':1}});
+  }
+  startMarker=addMarker(a,'a','A',startMarker);endMarker=addMarker(b,'b','B',endMarker);
+  const bounds=new maplibregl.LngLatBounds(a,a);bounds.extend(b);
+  route.geometry.coordinates.forEach(c=>bounds.extend(c));
+  map.fitBounds(bounds,{padding:{top:250,bottom:130,left:45,right:45},duration:900,maxZoom:16.8});
+  $('distance').textContent=fmtDistance(route.distance);$('duration').textContent=fmtDuration(route.duration);
+  $('metrics').style.display='flex';
+  const legs=route.legs||[];const steps=legs.flatMap(l=>l.steps||[]);
+  $('stepList').innerHTML=steps.slice(0,16).map((s,i)=>'<div class="step">'+(i+1)+'. '+instruction(s)+'</div>').join('')||'<div class="step">路线已计算，暂时没有详细转弯步骤。</div>';
+  $('steps').style.display='block';
+  setStatus('已找到沿道路行驶的路线。请核对起终点是否正确。');
+ }catch(e){setStatus('路线规划失败：'+(e.message||'网络错误')+'。请稍后重试。');}
+ finally{routeBusy=false;$('routeBtn').disabled=false;$('routeBtn').textContent='重新规划路线';}
+}
+map.on('load',()=>setStatus('JB 地图已载入。可输入地点并计算道路路线。'));
+map.on('error',e=>{if(e?.error?.message)setStatus('地图提示：'+e.error.message);});
+</script>
+</body>
+</html>
