@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VISION MAP 0.5 · JB 3D测试</title>
+<link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#07111f;color:#f4f0e8;font-family:system-ui,-apple-system,sans-serif}
+#map{position:absolute;inset:0}
+.top{position:absolute;z-index:2;top:12px;left:12px;right:12px;padding:13px 15px;border:1px solid #b99a5b66;border-radius:14px;background:#081321e8;backdrop-filter:blur(8px)}
+.brand{font-size:12px;letter-spacing:2px;color:#d6b66e}.heading{font-size:18px;font-weight:700;margin-top:3px}
+.status{font-size:12px;color:#c6d0dc;margin-top:5px;line-height:1.45}
+.bottom{position:absolute;z-index:2;bottom:12px;left:12px;right:12px;display:flex;gap:8px}
+button{flex:1;border:1px solid #b99a5b88;border-radius:12px;padding:12px 8px;background:#101f30;color:#f4e7c6;font-size:13px}
+#err{color:#ffb7a8}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="top">
+  <div class="brand">VISION MAP · FREE BUILD</div>
+  <div class="heading">Johor Bahru 3D 核心测试</div>
+  <div class="status" id="status">正在连接免费地图服务…</div>
+  <div class="status" id="err"></div>
+</div>
+<div class="bottom">
+  <button onclick="map.easeTo({pitch:0,duration:700})">平面视角</button>
+  <button onclick="map.easeTo({pitch:58,bearing:-25,zoom:16,duration:900})">3D倾斜</button>
+  <button onclick="map.easeTo({center:[103.7625,1.4927],zoom:14.5,pitch:55,bearing:0,duration:900})">回到JB</button>
+</div>
+<script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
+<script>
+const statusEl=document.getElementById('status'), errEl=document.getElementById('err');
+const map=new maplibregl.Map({
+ container:'map',
+ style:'https://tiles.openfreemap.org/styles/liberty',
+ center:[103.7625,1.4927],
+ zoom:15.2,
+ pitch:55,
+ bearing:-20,
+ antialias:true,
+ attributionControl:true
+});
+map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
+map.on('load',()=>{
+ statusEl.textContent='地图已载入。请放大市中心区域，观察建筑是否立体；双指旋转/倾斜地图。';
+});
+map.on('error',(e)=>{
+ const msg=e && e.error && e.error.message ? e.error.message : '地图资源载入失败';
+ errEl.textContent='载入提示：'+msg;
+});
+</script>
+</body>
+</html>
