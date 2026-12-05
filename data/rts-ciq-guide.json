@@ -1,0 +1,123 @@
+
+{
+  "schemaVersion": "1.0.0",
+  "module": "RTS_CIQ_ACCESS_GUIDE",
+  "city": "Johor Bahru",
+  "updatedAt": "2026-12-05",
+  "purpose": "RTS and CIQ destination guidance",
+  "vehicleProfiles": [
+    {
+      "id": "private_car",
+      "name": "Private Car",
+      "description": "Private passenger vehicle"
+    },
+    {
+      "id": "taxi",
+      "name": "Taxi",
+      "description": "Licensed taxi"
+    },
+    {
+      "id": "e_hailing",
+      "name": "E-hailing",
+      "description": "Registered e-hailing vehicle"
+    },
+    {
+      "id": "bus",
+      "name": "Bus",
+      "description": "Public or authorised bus"
+    }
+  ],
+  "destinations": [
+    {
+      "id": "jb_sentral",
+      "name": "JB Sentral",
+      "searchQuery": "JB Sentral Johor Bahru",
+      "category": "transport_hub",
+      "advisory": "Check current access roads and traffic conditions before approaching.",
+      "vehicleNotes": {
+        "private_car": "Follow designated drop-off and parking signs.",
+        "taxi": "Use authorised taxi areas.",
+        "e_hailing": "Use designated e-hailing pick-up and drop-off areas.",
+        "bus": "Follow designated bus terminal access."
+      }
+    },
+    {
+      "id": "bsi_ciq",
+      "name": "Bangunan Sultan Iskandar CIQ",
+      "searchQuery": "Bangunan Sultan Iskandar CIQ Johor Bahru",
+      "category": "immigration_checkpoint",
+      "advisory": "Follow official CIQ traffic control and checkpoint instructions.",
+      "vehicleNotes": {
+        "private_car": "Use the designated private vehicle lanes.",
+        "taxi": "Follow authorised taxi access arrangements.",
+        "e_hailing": "Do not assume passenger pick-up is permitted inside restricted areas.",
+        "bus": "Use authorised bus immigration facilities."
+      }
+    },
+    {
+      "id": "bukit_chagar_rts",
+      "name": "Bukit Chagar RTS Station",
+      "searchQuery": "Bukit Chagar RTS Station Johor Bahru",
+      "category": "rts_station",
+      "advisory": "Check official station access, construction arrangements and opening notices.",
+      "vehicleNotes": {
+        "private_car": "Use only confirmed public access and parking areas.",
+        "taxi": "Check designated passenger drop-off arrangements.",
+        "e_hailing": "Check official pick-up and drop-off arrangements.",
+        "bus": "Check authorised bus access arrangements."
+      }
+    },
+    {
+      "id": "jalan_jim_quee",
+      "name": "Jalan Jim Quee",
+      "searchQuery": "Jalan Jim Quee Johor Bahru",
+      "category": "road",
+      "advisory": "Monitor traffic controls, roadworks and official vehicle restrictions.",
+      "vehicleNotes": {
+        "private_car": "Do not assume proposed restrictions are already in force.",
+        "taxi": "Follow current road signs and enforcement instructions.",
+        "e_hailing": "Follow current road signs and enforcement instructions.",
+        "bus": "Follow authorised vehicle routes."
+      }
+    },
+    {
+      "id": "jalan_tun_abdul_razak",
+      "name": "Jalan Tun Abdul Razak",
+      "searchQuery": "Jalan Tun Abdul Razak Johor Bahru",
+      "category": "road",
+      "advisory": "Check live traffic, lane closures and diversion notices.",
+      "vehicleNotes": {
+        "private_car": "Follow current lane controls.",
+        "taxi": "Follow current lane controls.",
+        "e_hailing": "Follow current lane controls.",
+        "bus": "Check bus-specific restrictions and diversions."
+      }
+    },
+    {
+      "id": "larkin_sentral",
+      "name": "Larkin Sentral",
+      "searchQuery": "Larkin Sentral Johor Bahru",
+      "category": "transport_hub",
+      "advisory": "Check terminal access, bus bays and current traffic conditions.",
+      "vehicleNotes": {
+        "private_car": "Use designated parking and drop-off areas.",
+        "taxi": "Use authorised taxi areas.",
+        "e_hailing": "Use designated passenger pick-up and drop-off areas.",
+        "bus": "Follow terminal bus circulation rules."
+      }
+    }
+  ],
+  "safetyRules": [
+    "Map guidance does not grant road access permission.",
+    "Official road signs and police instructions take priority.",
+    "Unverified restrictions must never be automatically enforced.",
+    "A proposed restriction is not an active restriction.",
+    "Vehicle-specific access must be verified before routing."
+  ],
+  "dataPolicy": {
+    "officialSourcesFirst": true,
+    "newsForCrossChecking": true,
+    "unverifiedRestrictionsAutoEnforcement": false,
+    "routingProfileEnforcement": false
+  }
+}
