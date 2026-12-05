@@ -1,0 +1,83 @@
+
+{
+  "schemaVersion": "0.9.0",
+  "module": "VISION_MAP_ROAD_ACCESS_ENGINE",
+  "city": "Johor Bahru",
+  "lastReviewed": "2026-12-05",
+  "routingPolicy": {
+    "name": "FAIL_CLOSED",
+    "priority": [
+      "legal_access",
+      "vehicle_permission",
+      "active_closures",
+      "road_direction",
+      "traffic_conditions",
+      "travel_time"
+    ],
+    "unknownRoadStatus": "HOLD",
+    "unverifiedRestrictionsAutoEnforcement": false,
+    "allowRouteWithoutVerification": false
+  },
+  "vehicleProfiles": [
+    "private_car",
+    "taxi",
+    "e_hailing",
+    "bus"
+  ],
+  "verifiedRoads": [],
+  "restrictedSegments": [
+    {
+      "id": "JB_ENDau_SECTION_010_020",
+      "roadName": "Jalan Johor Bahru-Endau",
+      "section": {
+        "from": "0.10",
+        "to": "0.20"
+      },
+      "restriction": "FULL_CLOSURE",
+      "status": "ACTIVE_NOTICE",
+      "startDate": "2025-06-03",
+      "endDate": "2026-12-31",
+      "hours": "24_HOURS",
+      "geometryStatus": "NOT_DIGITIZED",
+      "enforceable": false,
+      "source": "MRT Corp official traffic announcement",
+      "sourceUrl": "https://mbjb.gov.my/sites/default/files/2025-05/20250527_%20Penutupan%20Penuh%20Laluan%20Penghubung%20di%20Daerah%20Johor%20Bahru%2C%20Johor%20Bahru.pdf",
+      "note": "Only the stated section is closed. Do not block the entire road by name."
+    }
+  ],
+  "advisories": [
+    {
+      "id": "JB_TUN_ABDUL_RAZAK_FELLA_RIGHT_LANE",
+      "roadName": "Jalan Tun Abdul Razak",
+      "location": "Near Fella Design, Skudai/Senai-bound",
+      "restriction": "RIGHT_LANE_CLOSURE",
+      "startDate": "2026-11-23",
+      "endDate": "2026-12-31",
+      "hours": "24_HOURS",
+      "status": "ACTIVE_NOTICE",
+      "enforceable": false,
+      "source": "MRT Corp",
+      "sourceUrl": "https://www.mymrt.com.my/traffic-announcement/",
+      "note": "Lane-level restriction. Do not treat the whole road as closed."
+    },
+    {
+      "id": "JB_JIM_QUEE_FUTURE_PRIVATE_CAR_RESTRICTION",
+      "roadName": "Jalan Jim Quee",
+      "restriction": "PROPOSED_PRIVATE_CAR_RESTRICTION",
+      "status": "UNVERIFIED_FUTURE_PROPOSAL",
+      "startDate": null,
+      "endDate": null,
+      "enforceable": false,
+      "source": "Media report; official implementation notice not verified",
+      "sourceUrl": "https://www.straitstimes.com/asia/se-asia/jalan-jim-quee-near-johor-bahru-checkpoint-will-close-to-private-vehicles-in-2027",
+      "note": "Do not enforce until an official effective-date and access notice is verified."
+    }
+  ],
+  "dataQualityRules": [
+    "Every enforceable road rule must have a precise road segment or geometry.",
+    "Every active restriction must have a verified effective date.",
+    "Lane closures must not become full-road closures.",
+    "Vehicle permissions must be supported by authoritative evidence.",
+    "Unknown road segments must never be presented as verified legal routes."
+  ]
+}
